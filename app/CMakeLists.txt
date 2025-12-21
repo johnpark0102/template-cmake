@@ -4,8 +4,9 @@ set(TARGET "MyTarget")
 
 add_executable(${TARGET}
 	"main.cpp"
-)
+ )
 
 target_link_libraries(${TARGET} PRIVATE
+	cpptrace::cpptrace
 	Threads::Threads
 )

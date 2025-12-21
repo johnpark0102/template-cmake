@@ -1,10 +1,15 @@
+#include <cpptrace/from_current.hpp>
+#include <cstdlib>
 #include <iostream>
 
-int main() {
-  try {
-    return 0;
-  } catch (const std::exception& e) {
+int main(int argc, char* argv[]) {
+  CPPTRACE_TRY {
+    //
+    std::exit(EXIT_SUCCESS);
+  }
+  CPPTRACE_CATCH(const std::exception& e) {
     std::cerr << e.what() << std::endl;
-    return 1;
+    cpptrace::from_current_exception().print(std::cerr, false);
+    std::exit(EXIT_FAILURE);
   }
 }
