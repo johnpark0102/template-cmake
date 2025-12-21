@@ -8,5 +8,7 @@ add_executable(${TARGET}
 
 target_link_libraries(${TARGET} PRIVATE
 	cpptrace::cpptrace
+	cxxopts::cxxopts
+	spdlog::spdlog
 	Threads::Threads
 )
