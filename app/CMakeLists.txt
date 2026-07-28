@@ -4,11 +4,11 @@ set(TARGET "MyTarget")
 
 add_executable(${TARGET}
 	"main.cpp"
- )
+	"run.cpp"
+)
 
 target_link_libraries(${TARGET} PRIVATE
 	cpptrace::cpptrace
-	cxxopts::cxxopts
-	spdlog::spdlog
+	spdlog::spdlog_header_only
 	Threads::Threads
 )

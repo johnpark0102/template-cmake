@@ -3,35 +3,41 @@
 #include <cpptrace/from_current.hpp>
 #include <cstdlib>
 #include <iostream>
+#include <sstream>
 
 #include "Application.hpp"
 
-static void init_logger() {
-#if defined(NDEBUG)
-  spdlog::set_level(spdlog::level::info);
-#else
-  spdlog::set_level(spdlog::level::trace);
-#endif
-
-  spdlog::set_pattern("[%l][%C/%m/%d %T] %v");
-}
+extern int run();
 
 int main(int argc, char* argv[]) {
+  int ret = 0;
+
   CPPTRACE_TRY {
-    auto& app = Application::get_instance();
+    auto& app = ns::App();
     app.init(argc, argv);
 
-    init_logger();
-    spdlog::info("Application start.");
-    spdlog::trace("{} {} {}", app.name(), app.version(), app.path().string());
-    //
+    bool is_query_mode = false;
 
-    spdlog::info("Job completed.");
-    std::exit(EXIT_SUCCESS);
+    if (app.is_help_requested()) {
+      std::cout << app.help() << std::endl;
+      is_query_mode = true;
+    } else if (app.is_version_requested()) {
+      std::cout << app.version() << std::endl;
+      is_query_mode = true;
+    }
+
+    ret = is_query_mode ? 0 : run();
   }
   CPPTRACE_CATCH(const std::exception& e) {
-    std::cerr << e.what() << std::endl;
-    cpptrace::from_current_exception().print(std::cerr, false);
-    std::exit(EXIT_FAILURE);
+    auto& app = ns::App();
+    app.logger()->critical(e.what());
+
+    std::stringstream ss;
+    cpptrace::from_current_exception().print(ss, false);
+    app.logger()->critical(ss.str());
+
+    ret = 1;
   }
+
+  return ret;
 }
