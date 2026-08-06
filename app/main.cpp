@@ -1,5 +1,6 @@
 #include <spdlog/spdlog.h>
 
+#include <cpptrace/formatting.hpp>
 #include <cpptrace/from_current.hpp>
 #include <cstdlib>
 #include <iostream>
@@ -33,7 +34,11 @@ int main(int argc, char* argv[]) {
     app.logger()->critical(e.what());
 
     std::stringstream ss;
-    cpptrace::from_current_exception().print(ss, false);
+
+    cpptrace::formatter()
+        .paths(cpptrace::formatter::path_mode::basename)
+        .print(ss, cpptrace::from_current_exception());
+
     app.logger()->critical(ss.str());
 
     ret = 1;
